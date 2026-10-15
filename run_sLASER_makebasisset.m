@@ -80,6 +80,7 @@ main_dir=fileparts(mfilename("fullpath"));
 addpath(genpath(main_dir));
 ToolboxCheck;
 output_folder=fullfile(main_dir,'my_basis'); % or select a folder somewhere else e.g. '~/Desktop/makebasisset_output'
+rmpath(genpath(output_folder))
 save_result=true; 
 complete_run=true; % true  -> overwrite mode: runs sim_spinsys for all metabolites to build full basis set: % false -> append mode: runs sim_spinsys for selected metabolites and adds to existing set
 show_plots=false;
@@ -284,7 +285,7 @@ freqShift_hz=shift_in_ppm*(Bfield*42.577478); % in Hz
 ref.fids=ref.fids.*exp(-(1i*2*pi*freqShift_hz).*ref.t).';
 %--------------------------------------------------------------------------
 % Additional Metabolites
-[sysETH,sysAcetate,sysAcac,sysSucc,sysGlyc,sysVal,sysAceton,sysbHBHM]=define_spin_systems;
+%[sysETH,sysAcetate,sysAcac,sysSucc,sysGlyc,sysVal,sysAceton,sysbHBHM]=define_spin_systems;
 
 %-------------------------------------------------------------------------
 %Load spin systems (for the rest)
@@ -292,6 +293,9 @@ load(fullfile(main_dir,'my_mets','my_spinSystem.mat'));
 %-------------------------------------------------------------------------
 
 for met_nr=1:size(spinSysList,2)
+    nMet = size(spinSysList, 2);
+    fprintf('Progress Metabolites: %d/%d (%.1f%%)\r', ...
+    met_nr, nMet, 100*met_nr/nMet);
 
     spinSys=spinSysList{met_nr}; %spin system to simulate
     sys=eval(['sys' spinSys]);
@@ -329,7 +333,7 @@ for met_nr=1:size(spinSysList,2)
     title(['figure with ref',spinSys]);
     print(h,'-dpng','-r300',[save_figure,filesep,spinSys]);
 
-    out.name=spinSys;
+    out.name=io_sysname({sys.name});
     out.centreFreq=centreFreq; % This is needed for the check within fit_LCMmakeBasis.
 
 
@@ -343,7 +347,7 @@ for met_nr=1:size(spinSysList,2)
 end
 
 fprintf('\nRunning fit_makeLCMBasis...\n\n');
-close(101)
+%close(101)
 BASIS=fit_makeLCMBasis(save_out_mat_end, false, [output_folder, filesep, basis_name], vendor, sequence, vis_flag);
 
 rmpath(genpath(main_dir));
