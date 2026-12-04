@@ -7,13 +7,14 @@ close all;
 
 %-------------------------------------------------------------------------
 %path to the base
-orig_spinSystem='W:/SharedProgramme/FID-A-git/FID-A/simulationTools/metabolites/spinSystems';
+scriptDir=fileparts(mfilename("fullpath"));
+orig_spinSystem = fullfile(scriptDir,'dependencies', 'FID-A','simulationTools','metabolites','spinSystems');
 % name and path for the new spinSystem
 % spinSystem ist the collection of all 
 new_spinSystem_name='my_spinSystem';
 % stores output in the same folder as the script runs
 scriptPath = fileparts(mfilename('fullpath'));
-goal_path=[scriptPath,'/my_mets'];
+goal_path=fullfile(scriptPath, 'my_mets');
 if (exist(goal_path,'dir')==0)
             mkdir(goal_path);
 end
@@ -46,7 +47,7 @@ sysGABA_govind.J=[0, -10.744,   7.775, 6.173, 0,      0; ...
 
 
 % save the sys if you want to
-save([goal_path,'/GABA_govind'],'sysGABA_govind') 
+save(fullfile(goal_path, 'GABA_govind'), 'sysGABA_govind')
 %--------------------------------------------------------------------------
 % end added Met
 %--------------------------------------------------------------------------
@@ -72,10 +73,13 @@ sysTau_govind.J=[0, -12.438,   6.742,   6.464;  ...
               0,   0,        0,       0];      ...        
 
 % save the sys if you want to
-save([goal_path,'/Tau_govind'],'sysTau_govind') 
+save(fullfile(goal_path, 'Tau_govind'), 'sysTau_govind')
 %--------------------------------------------------------------------------
 % end added Met
 %--------------------------------------------------------------------------
 
 
+%--------------------------------------------------------------------------
+save(fullfile(goal_path, new_spinSystem_name),'sys*') 
+%--------------------------------------------------------------------------
 
