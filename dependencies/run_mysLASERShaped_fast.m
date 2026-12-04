@@ -111,13 +111,13 @@ numIterations = length(x);
 % Loop through the iterations
 parfor X = 1:numIterations
     % Calculate the progress percentage
-    progressPercentage = X / numIterations * 100;
+    %progressPercentage = X / numIterations * 100;
 
     % Create a progress bar string
-    progressBar = ['[', repmat('=', 1, round(progressPercentage)), repmat(' ', 1, 100 - round(progressPercentage)), ']'];
+    %progressBar = ['[', repmat('=', 1, round(progressPercentage)), repmat(' ', 1, 100 - round(progressPercentage)), ']'];
 
     % Display the progress bar in the command window
-    fprintf('Progress X-position: %s %.1f%%\r', progressBar, progressPercentage);
+    %fprintf('Progress X-position: %s %.1f%%\r', progressBar, progressPercentage);
 
     % Perform your computation here
     out_posx_rpc{X} = sim_sLASER_shaped_Ref1(Bfield, sys, te, rfPulse, refTp, x(X), Gx, flipAngle, centreFreq);
@@ -141,12 +141,12 @@ out=struct([]);
 parfor Y=1:length(y) %Use this if you do have the MATLAB parallel processing toolbox
 %for Y=1:length(y) %Use this if you don't have the MATLAB parallel processing toolbox
     % Calculate the progress percentage
-    progressPercentage = Y / numIterations * 100;
+    %progressPercentage = Y / numIterations * 100;
     % Create a progress bar string
-    progressBar = ['[', repmat('=', 1, round(progressPercentage)), repmat(' ', 1, 100 - round(progressPercentage)), ']'];
+    %progressBar = ['[', repmat('=', 1, round(progressPercentage)), repmat(' ', 1, 100 - round(progressPercentage)), ']'];
 
     % Display the progress bar in the command window
-    fprintf('Progress Y-position: %s %.1f%%\r', progressBar, progressPercentage);
+    %fprintf('Progress Y-position: %s %.1f%%\r', progressBar, progressPercentage);
     % disp(['Executing Y-position ' num2str(Y) '!!' ]);
     % Perform your computation here
     out_posy_rpc{Y}=sim_sLASER_shaped_Ref2(d{1},Npts,sw,Bfield,lw,sys,te,rfPulse,refTp,y(Y),Gy,flipAngle,centreFreq);
@@ -154,7 +154,7 @@ parfor Y=1:length(y) %Use this if you do have the MATLAB parallel processing too
 end
 
 % Print a new line to clear the progress bar
-fprintf('\n');
+%fprintf('\n');
 
 
 %Now combine the outputs;  Again, doing this inside a separate for loop
