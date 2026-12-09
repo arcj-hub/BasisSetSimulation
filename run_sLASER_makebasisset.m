@@ -306,8 +306,9 @@ for met_nr=1:size(spinSysList,2)
     %-------------------------------------------------------------------------
     out=run_mysLASERShaped_fast(rfPulse,refTp,Npts,sw,lw,Bfield,thkX,thkY,x,y,te,sys,flip_angle);
 
-    %add w1 max
+    % Record RF pulse settings used for this simulation.
     out.w1max=rfPulse.w1max;
+    out.rfWaveformImplementation=refocWaveform;
 
     % Save before the shift -
     save([save_out_mat,filesep,spinSys],'out');
@@ -347,7 +348,7 @@ end
 
 fprintf('\nRunning fit_makeLCMBasis...\n\n');
 %close(101)
-BASIS=fit_makeLCMBasis(save_out_mat_end, false, [output_folder, filesep, basis_name], vendor, sequence, vis_flag, refocWaveform);
+BASIS=fit_makeLCMBasis(save_out_mat_end, false, [output_folder, filesep, basis_name], vendor, sequence, vis_flag);
 
 rmpath(genpath(main_dir));
 fprintf('\nDone! Output saved in ''%s''\n\n',output_folder);

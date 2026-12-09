@@ -34,15 +34,11 @@
 % Unterschiede in ifft und fft
 
 
-function BASIS = fit_makeLCMBasis(folder,addMMFlag,fullpath_to_save_basis,vendor,sequence,vis_flag,rfWaveformImplementation)
+function BASIS = fit_makeLCMBasis(folder,addMMFlag,fullpath_to_save_basis,vendor,sequence,vis_flag)
 
 % folder that contains all matfiles form simulation
 % addMMflag
 % sequence
-
-if nargin<7 || isempty(rfWaveformImplementation)
-    rfWaveformImplementation='Not specified';
-end
 
 %
 % DC offset correction?
@@ -115,8 +111,9 @@ for kk = 1:nMets
     buffer.n(kk)                = temp.(basisFct{1}).sz(1);
     buffer.linewidth(kk)        = temp.(basisFct{1}).linewidth;
     buffer.Bo(kk)               = temp.(basisFct{1}).Bo;
-    % B1/w1max added
+    % RF inversion point and waveform implementation.
     buffer.w1max(kk)            = temp.(basisFct{1}).w1max;
+    buffer.rfWaveformImplementation{kk} = temp.(basisFct{1}).rfWaveformImplementation;
     if iscell(temp.(basisFct{1}).seq)
         buffer.seq{kk}              = temp.(basisFct{1}).seq{1};
     else
@@ -145,6 +142,12 @@ for pp = 1:length(seq_params)
         BASIS.(seq_params{pp}) = unique_params;
     end
 end
+
+waveforms = unique(buffer.rfWaveformImplementation);
+if numel(waveforms) > 1
+    error('RF waveform implementations differ across input basis functions.');
+end
+BASIS.rfWaveformImplementation = waveforms{1};
 
 % Test whether ppm and t aves are the same across all basis functions; flag
 % error if they are not; write into basis set struct if they are.
@@ -247,7 +250,7 @@ BASIS.sz                = size(BASIS.fids);
 % save
 %
 
-print_basis(BASIS,strrep(fullpath_to_save_basis,'.basis','.pdf'),vis_flag,rfWaveformImplementation)
+print_basis(BASIS,strrep(fullpath_to_save_basis,'.basis','.pdf'),vis_flag)
 % Vorsicht noch alles genau anschauen
 io_writelcmBASIS(BASIS,fullpath_to_save_basis,vendor,sequence);
 
@@ -395,7 +398,7 @@ function [RF] = shift_centerFreq(data_struct,idx)
 
 end
 
-function print_basis(BASIS,fullpath_to_basis,vis_flag,rfWaveformImplementation)
+function print_basis(BASIS,fullpath_to_basis,vis_flag)
 %
 xlim_range=[-1 10.0];
 %
@@ -415,14 +418,14 @@ text(0.1,0.70,['No. mets.: ',sprintf('%d',BASIS.nMets)],'Units','normalized')
 text(0.1,0.65,['Linewidth: ',sprintf('%0.2f Hz',BASIS.linewidth)],'Units','normalized')
 text(0.1,0.60,['Spectral width: ',sprintf('%0.2f Hz',BASIS.spectralwidth)],'Units','normalized')
 text(0.1,0.55,['Simulated points: ',sprintf('%d',BASIS.n)],'Units','normalized')
-text(0.1,0.50,['RF waveform implementation: ' char(rfWaveformImplementation)], ...
+text(0.1,0.50,['RF waveform implementation: ' char(BASIS.rfWaveformImplementation)], ...
     'Units','normalized','Interpreter','none')
 
 % Write the PDF summary information as a one-row TSV report.
 tsv_path=strrep(fullpath_to_basis,'.pdf','_report.tsv');
 metabolites=strjoin(string(BASIS.name),', ');
 report_table=table( ...
-    string(BASIS.seq{1}), string(rfWaveformImplementation), BASIS.Bo, inversionPoint_kHz, BASIS.te, BASIS.n, ...
+    string(BASIS.seq{1}), string(BASIS.rfWaveformImplementation), BASIS.Bo, inversionPoint_kHz, BASIS.te, BASIS.n, ...
     BASIS.nMets, BASIS.linewidth, BASIS.spectralwidth, metabolites, ...
     'VariableNames', {'Sequence','RF_WaveformImplementation','B0_T','RF_InversionPoint_kHz','TE_ms', ...
     'SimulatedPoints','NumberOfMetabolites','Linewidth_Hz', ...
