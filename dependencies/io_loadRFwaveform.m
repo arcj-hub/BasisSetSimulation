@@ -198,6 +198,9 @@ else
     elseif ~strcmp(choice,'No')
         error('RF inversion point selection was cancelled.');
     end
+    if isgraphics(h)
+        close(h);
+    end
     fprintf('RF inversion point: %.4f kHz.\n',sc(selected_ind));
     w1max=sc(selected_ind)*1000; %convert kHz to Hz
 end

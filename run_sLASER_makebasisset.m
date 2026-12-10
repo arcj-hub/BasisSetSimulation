@@ -306,8 +306,9 @@ for met_nr=1:size(spinSysList,2)
     %-------------------------------------------------------------------------
     out=run_mysLASERShaped_fast(rfPulse,refTp,Npts,sw,lw,Bfield,thkX,thkY,x,y,te,sys,flip_angle);
 
-    %add w1 max
+    % Record RF pulse settings used for this simulation.
     out.w1max=rfPulse.w1max;
+    out.rfWaveformImplementation=refocWaveform;
 
     % Save before the shift -
     save([save_out_mat,filesep,spinSys],'out');
