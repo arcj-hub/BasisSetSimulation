@@ -350,7 +350,7 @@ fprintf('\nRunning fit_makeLCMBasis...\n\n');
 %close(101)
 BASIS=fit_makeLCMBasis(save_out_mat_end, false, [output_folder, filesep, basis_name], vendor, sequence, vis_flag);
 
-rmpath(genpath(main_dir));
+%rmpath(genpath(main_dir));
 fprintf('\nDone! Output saved in ''%s''\n\n',output_folder);
 
 function local_set_popup_choice(popup_handle,choice_value)
