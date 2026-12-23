@@ -172,28 +172,49 @@ else
         'Do you want to change the point where full inversion is achieved?'], ...
         sc(selected_ind)), ...
         'Choose RF inversion point','Yes','No','No');
+    selected_kHz=sc(selected_ind);
     if strcmp(choice,'Yes')
+        max_kHz=max(sc);
+        ax=point_marker.Parent;
+        disableDefaultInteractivity(ax);
+        h.Pointer='crosshair';
+        h.WindowButtonDownFcn=@(src,~) uiresume(src);
         while true
             figure(h);
-            title(sprintf('RF inversion calibration step (for a %.2f ms pulse): click a point',Tp*1000));
-            [clicked_w1,~,button]=ginput(1);
-            if isempty(clicked_w1) || button~=1
+            title(ax,'Click to select the RF inversion point');
+            h.WindowButtonMotionFcn=@(~,~) set(ax.Title,'String', ...
+                sprintf('Click to select %.3f kHz',ax.CurrentPoint(1,1)));
+            uiwait(h);
+            if ~isgraphics(h)
                 error('RF inversion point selection was cancelled.');
             end
-            [~,candidate_ind]=min(abs(sc-clicked_w1));
+            h.WindowButtonMotionFcn=[];
+            xy=ax.CurrentPoint(1,1:2);
+            if ~strcmp(h.SelectionType,'normal') || xy(1)<=0 || xy(1)>max_kHz || ...
+                    xy(2)<ax.YLim(1) || xy(2)>ax.YLim(2)
+                continue;
+            end
+            [~,candidate_ind]=min(abs(sc-xy(1)));
             set(point_marker,'XData',sc(candidate_ind),'YData',mv(3,candidate_ind));
-            title(sprintf('RF inversion calibration step (for a %.2f ms pulse)',Tp*1000));
+            initial=sprintf('%.4f',sc(candidate_ind));
+            title(ax,['Selected point: ' initial ' kHz']);
             drawnow;
 
-            choice=questdlg(sprintf('Selected point: %.4f kHz.\nUse this point?', ...
-                sc(candidate_ind)), ...
-                'Confirm RF inversion point','Yes','No','Yes');
-            if strcmp(choice,'Yes')
-                selected_ind=candidate_ind;
-                break;
-            elseif ~strcmp(choice,'No')
-                error('RF inversion point selection was cancelled.');
+            answer=inputdlg('RF inversion point (kHz). Cancel to pick again.', ...
+                'Confirm RF inversion point',[1 46],{initial});
+            if isempty(answer)
+                continue;
             end
+            % Preserve the full simulated value unless the user edits it.
+            selected_kHz=sc(candidate_ind);
+            if ~strcmp(strtrim(answer{1}),initial)
+                selected_kHz=str2double(answer{1});
+            end
+            if isreal(selected_kHz) && selected_kHz>0 && selected_kHz<=max_kHz
+                break;
+            end
+            uiwait(errordlg(sprintf('Enter a value above 0 and up to %g kHz.',max_kHz), ...
+                'Invalid RF inversion point','modal'));
         end
     elseif ~strcmp(choice,'No')
         error('RF inversion point selection was cancelled.');
@@ -201,8 +222,8 @@ else
     if isgraphics(h)
         close(h);
     end
-    fprintf('RF inversion point: %.4f kHz.\n',sc(selected_ind));
-    w1max=sc(selected_ind)*1000; %convert kHz to Hz
+    fprintf('RF inversion point: %.4f kHz.\n',selected_kHz);
+    w1max=selected_kHz*1000; %convert kHz to Hz
 end
 tw1=Tp*w1max;
 %now it's time to find out the time-bandwidth product:
